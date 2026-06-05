@@ -1,0 +1,4 @@
+.env
+root-token.txt
+*.log
+/tmp/

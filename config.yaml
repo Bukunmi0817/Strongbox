@@ -1,0 +1,13 @@
+cluster:
+  nodes: [node1, node2, node3]
+  election_timeout_ms: 1200
+  heartbeat_ms: 250
+seal:
+  shares: 3
+  threshold: 2
+leases:
+  default_ttl_seconds: 30
+  max_ttl_seconds: 300
+postgres:
+  dsn: "postgres://strongbox_admin:strongbox_admin@postgres:5432/postgres"
+  database: "postgres"

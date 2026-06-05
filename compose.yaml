@@ -1,0 +1,94 @@
+services:
+  node1:
+    build: .
+    command: ["serve", "8080"]
+    environment:
+      STRONGBOX_NODE_ID: node1
+      STRONGBOX_CLUSTER_NODES: node1,node2,node3
+      STRONGBOX_PEERS: http://node2:8080,http://node3:8080
+      STRONGBOX_DATA_DIR: /dev/shm/strongbox-node1
+      STRONGBOX_PERSIST_DIR: /data/strongbox-node1
+      STRONGBOX_THRESHOLD: "2"
+      STRONGBOX_SHARES: "3"
+      STRONGBOX_AUDIT_KEY: ${STRONGBOX_AUDIT_KEY:-dev-audit-key-change-me}
+      STRONGBOX_DEFAULT_TTL: ${STRONGBOX_DEFAULT_TTL:-30}
+      STRONGBOX_MAX_TTL: ${STRONGBOX_MAX_TTL:-300}
+      POSTGRES_DSN: postgres://strongbox_admin:${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}@postgres:5432/${POSTGRES_DB:-postgres}
+      POSTGRES_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - node1_data:/data
+    ports: ["8081:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  node2:
+    build: .
+    command: ["serve", "8080"]
+    environment:
+      STRONGBOX_NODE_ID: node2
+      STRONGBOX_CLUSTER_NODES: node1,node2,node3
+      STRONGBOX_PEERS: http://node1:8080,http://node3:8080
+      STRONGBOX_DATA_DIR: /dev/shm/strongbox-node2
+      STRONGBOX_PERSIST_DIR: /data/strongbox-node2
+      STRONGBOX_THRESHOLD: "2"
+      STRONGBOX_SHARES: "3"
+      STRONGBOX_AUDIT_KEY: ${STRONGBOX_AUDIT_KEY:-dev-audit-key-change-me}
+      STRONGBOX_DEFAULT_TTL: ${STRONGBOX_DEFAULT_TTL:-30}
+      STRONGBOX_MAX_TTL: ${STRONGBOX_MAX_TTL:-300}
+      POSTGRES_DSN: postgres://strongbox_admin:${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}@postgres:5432/${POSTGRES_DB:-postgres}
+      POSTGRES_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - node2_data:/data
+    ports: ["8082:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  node3:
+    build: .
+    command: ["serve", "8080"]
+    environment:
+      STRONGBOX_NODE_ID: node3
+      STRONGBOX_CLUSTER_NODES: node1,node2,node3
+      STRONGBOX_PEERS: http://node1:8080,http://node2:8080
+      STRONGBOX_DATA_DIR: /dev/shm/strongbox-node3
+      STRONGBOX_PERSIST_DIR: /data/strongbox-node3
+      STRONGBOX_THRESHOLD: "2"
+      STRONGBOX_SHARES: "3"
+      STRONGBOX_AUDIT_KEY: ${STRONGBOX_AUDIT_KEY:-dev-audit-key-change-me}
+      STRONGBOX_DEFAULT_TTL: ${STRONGBOX_DEFAULT_TTL:-30}
+      STRONGBOX_MAX_TTL: ${STRONGBOX_MAX_TTL:-300}
+      POSTGRES_DSN: postgres://strongbox_admin:${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}@postgres:5432/${POSTGRES_DB:-postgres}
+      POSTGRES_ADMIN_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    volumes:
+      - node3_data:/data
+    ports: ["8083:8080"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-strongbox_admin}
+      POSTGRES_USER: strongbox_admin
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strongbox_admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  nginx:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on: [node1, node2, node3]
+
+volumes:
+  node1_data:
+  node2_data:
+  node3_data:

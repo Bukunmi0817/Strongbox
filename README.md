@@ -102,4 +102,4 @@ Every encryption operation generates a fresh random IV with OpenSSL. The encrypt
 
 ## GitHub
 
-Set before submission: `https://github.com/your-org/strongbox`
+Set before submission: `https://github.com/Bukunmi0817/Strongbox/`
